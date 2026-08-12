@@ -1,4 +1,4 @@
-function NoteCard({ note, onEdit, onDelete }) {
+function NoteCard({ note, onEdit, onDelete, onOpen }) {
   const formattedDate = new Date(note.updatedAt).toLocaleDateString(
     'en-US',
     {
@@ -8,7 +8,9 @@ function NoteCard({ note, onEdit, onDelete }) {
     }
   );
 
-  const handleDelete = () => {
+  const handleDelete = (e) => {
+    e.stopPropagation();
+
     const confirmed = window.confirm(
       `Are you sure you want to delete "${note.title}"?`
     );
@@ -18,8 +20,16 @@ function NoteCard({ note, onEdit, onDelete }) {
     }
   };
 
+  const handleEdit = (e) => {
+    e.stopPropagation();
+    onEdit(note);
+  };
+
   return (
-    <article className="note-card">
+    <article
+      className="note-card"
+      onClick={() => onOpen(note)}
+    >
       <div className="note-card-content">
         <div className="note-accent"></div>
 
@@ -34,7 +44,7 @@ function NoteCard({ note, onEdit, onDelete }) {
         <div className="note-actions">
           <button
             className="edit-btn"
-            onClick={() => onEdit(note)}
+            onClick={handleEdit}
           >
             Edit
           </button>

@@ -6,6 +6,7 @@ import SearchBar from './components/SearchBar';
 import NoteCard from './components/NoteCard';
 import EmptyState from './components/EmptyState';
 import NoteForm from './components/NoteForm';
+import NoteViewer from './components/NoteViewer';
 import noteStorage from './utils/storage';
 
 function App() {
@@ -13,6 +14,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingNote, setEditingNote] = useState(null);
+  const [viewingNote, setViewingNote] = useState(null);
 
   useEffect(() => {
     noteStorage.saveNotes(notes);
@@ -64,6 +66,11 @@ function App() {
     setNotes((currentNotes) =>
       currentNotes.filter((note) => note.id !== id)
     );
+
+    // Close viewer if the currently opened note is deleted
+    if (viewingNote?.id === id) {
+      setViewingNote(null);
+    }
   };
 
   const handleEdit = (note) => {
@@ -78,7 +85,7 @@ function App() {
 
   return (
     <div className="app">
-        <Header onCreate={handleCreate} />
+      <Header onCreate={handleCreate} />
 
       <main className="main-content">
         <SearchBar
@@ -99,8 +106,6 @@ function App() {
                     }`}
               </p>
             </div>
-
-            
           </div>
 
           {filteredNotes.length > 0 ? (
@@ -111,6 +116,7 @@ function App() {
                   note={note}
                   onEdit={handleEdit}
                   onDelete={handleDelete}
+                  onOpen={setViewingNote}
                 />
               ))}
             </div>
@@ -128,6 +134,13 @@ function App() {
           note={editingNote}
           onSave={handleSave}
           onCancel={handleCancel}
+        />
+      )}
+
+      {viewingNote && (
+        <NoteViewer
+          note={viewingNote}
+          onClose={() => setViewingNote(null)}
         />
       )}
     </div>
